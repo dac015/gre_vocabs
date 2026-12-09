@@ -8,3 +8,4 @@ Open the URL in Safari (iPhone) or Chrome (Android) → Share → **Add to Home 
 ## Data
 - Progress is saved on  device (browser storage). Settings → Back up lets her move it to another device.
 - Each word has a short GRE-focused definition and a Chinese (Traditional) gloss; extra dictionary senses come from WordNet (Princeton).
+ 
