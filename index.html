@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mason 2000</title>
+<meta name="theme-color" content="#2d2a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mason 2000">
+<style>
+:root{
+  --bg:#f7f4ee; --card:#fff; --ink:#24213b; --mute:#7a7690; --line:#e6e1d6;
+  --accent:#5b4bc4; --accent-2:#f0a24a; --good:#2f9e6e; --bad:#d9534f; --hard:#d08a2c; --easy:#3a7bd5;
+  --shadow:0 6px 24px rgba(36,33,59,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#18162a;--card:#232039;--ink:#ece9f7;--mute:#9c97b8;--line:#34304f;--accent:#8f7ff0;--shadow:0 6px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.02em}
+h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 10px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font:600 16px/1 inherit;cursor:pointer;background:var(--accent);color:#fff;width:100%}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.btn.small{padding:9px 12px;font-size:14px;width:auto}
+.btn:disabled{opacity:.45}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:var(--mute);font:600 11px inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 10px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent)}
+.hidden{display:none!important}
+/* flashcard */
+.stage{perspective:1200px;margin:6px 0 14px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fc{position:relative;min-height:380px;transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;touch-action:pan-y;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;overflow:auto}
+.back{transform:rotateY(180deg)}
+.front{justify-content:center;align-items:center;text-align:center}
+.word{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:0;word-break:break-word}
+.tag{font-size:12px;color:var(--mute);background:var(--bg);padding:4px 9px;border-radius:20px}
+.newtag{background:var(--accent-2);color:#2b1a00}
+.hint{color:var(--mute);font-size:13px;margin-top:20px}
+.sense{margin:0 0 14px}
+.pos{font-style:italic;color:var(--accent);font-weight:600;margin-right:6px}
+.ex{color:var(--mute);font-style:italic;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:20px}
+.mn{width:100%;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:10px;resize:vertical;min-height:44px}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grades button{border:0;border-radius:14px;padding:12px 4px;color:#fff;font:700 15px inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.grades small{font-weight:500;font-size:11px;opacity:.9}
+.g0{background:var(--bad)}.g1{background:var(--hard)}.g2{background:var(--good)}.g3{background:var(--easy)}
+.progress{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+.speak{background:none;border:0;color:var(--accent);cursor:pointer;padding:6px;margin-top:6px}
+.speak svg{width:26px;height:26px}
+.swipe-l{animation:outL .28s forwards}.swipe-r{animation:outR .28s forwards}
+@keyframes outL{to{transform:translateX(-130%) rotate(-12deg);opacity:0}}
+@keyframes outR{to{transform:translateX(130%) rotate(12deg);opacity:0}}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px;font:inherit;color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.opt .reveal{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font:600 14px inherit;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+select,input[type=text],input[type=number],input[type=search]{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.list li .d{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.list li b{min-width:0}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;margin-top:6px}
+.heat i{width:100%;aspect-ratio:1;border-radius:3px;background:var(--line)}
+.modal{position:fixed;inset:0;background:rgba(20,18,35,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;z-index:30;font-weight:600;font-size:14px;max-width:90%;text-align:center}
+.love{text-align:center}
+.love .big{font-size:52px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+.done{text-align:center;padding:30px 10px}
+.zh{color:var(--accent-2);font-weight:600;margin-top:4px;font-size:17px}
+.zhbtn{border:1.5px solid var(--line);background:none;color:var(--mute);border-radius:10px;padding:4px 9px;font:600 14px inherit;cursor:pointer}
+.zhbtn.on{color:var(--accent);border-color:var(--accent)}
+details.more{margin-top:6px;color:var(--mute);font-size:14px}
+details.more summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+.primary{font-size:18px}
+.done .big{font-size:54px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<nav id="nav">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+  <button data-v="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 012 2v14"/></svg>Study</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</button>
+  <button data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Words</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<script src="words.js"></script>
+<script>
+/* ============================================================
+   ✏️  PERSONALIZE HERE
+   ============================================================ */
+const CONFIG = {
+  herName: "",                       // e.g. "Mei" — shown on the home screen
+  fromName: "",                      // your name, signs the milestone notes
+  messages: {                        // little notes that pop up at milestones
+    firstSession: "First session done! Proud of you already 💛",
+    streak3:      "3 days in a row — you're building a habit!",
+    streak7:      "A whole week streak. Unstoppable. 🔥",
+    streak30:     "30 days. I'm in awe of you.",
+    mastered50:   "50 words mastered! Halfway to showing off at dinner.",
+    mastered100:  "100 words mastered 🎉",
+    mastered500:  "500 mastered. The GRE should be nervous.",
+    unitDone:     "You finished a whole unit! Treat yourself.",
+  }
+};
+/* ============================================================ */
+
+const W = window.WORDS;
+const KEY = "mason2000.v1";
+const DAY = 86400000;
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset()*60000) / DAY);
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ---------- state ---------- */
+let S = load();
+function blank(){ return { cards:{}, log:{}, newOn:{}, settings:{ dailyNew:20, voice:true, zh:true, unit:0, name:CONFIG.herName }, seenMsgs:{} }; }
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.cards) return Object.assign(blank(), s, {settings:Object.assign(blank().settings, s.settings)}); } catch(e){}
+  return blank();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- spaced repetition (SM-2 style) ---------- */
+const card = w => S.cards[w];
+function status(w){
+  const c = card(w);
+  if (!c) return "new";
+  if (c.i >= 21) return "mastered";
+  return "learning";
+}
+function preview(c, g){                 // returns next interval in days
+  if (!c || c.r === 0){ return [0,1,1,4][g]; }
+  const e = c.e;
+  return [0, Math.max(1, Math.round(c.i*1.2)), Math.max(c.i+1, Math.round(c.i*e)), Math.max(c.i+2, Math.round(c.i*e*1.3))][g];
+}
+function grade(w, g){
+  const t = today();
+  let c = card(w) || { r:0, i:0, e:2.5, due:t, lapses:0, first:t };
+  const wasNew = !card(w);
+  if (g === 0){
+    if (c.r > 0) c.lapses++;
+    c.r = 0; c.i = 0; c.e = Math.max(1.3, c.e - 0.2); c.due = t;
+  } else {
+    c.i = preview(c, g);
+    if (g === 1) c.e = Math.max(1.3, c.e - 0.15);
+    if (g === 3) c.e = c.e + 0.15;
+    c.r++; c.due = t + c.i;
+  }
+  c.last = t;
+  S.cards[w] = c;
+  S.log[t] = (S.log[t]||0) + 1;
+  if (wasNew) S.newOn[t] = (S.newOn[t]||0) + 1;
+  save();
+}
+const fmtIv = d => d===0 ? "<10m" : d<30 ? d+"d" : d<365 ? Math.round(d/30)+"mo" : (d/365).toFixed(1)+"y";
+
+function dueList(){
+  const t = today();
+  return W.filter(x => card(x.w) && card(x.w).due <= t).map(x=>x.w);
+}
+function newList(){
+  const left = Math.max(0, S.settings.dailyNew - (S.newOn[today()]||0));
+  const u = +S.settings.unit;
+  return W.filter(x => !card(x.w) && (!u || x.u === u)).slice(0, left).map(x=>x.w);
+}
+function streak(){
+  let t = today(), n = 0;
+  if (!S.log[t]) t--;                   // today not studied yet: streak still alive from yesterday
+  while (S.log[t]) { n++; t--; }
+  return n;
+}
+function counts(){
+  let m=0,l=0; for (const x of W){ const s=status(x.w); if(s==="mastered")m++; else if(s==="learning")l++; }
+  return { m, l, n: W.length-m-l };
+}
+const leeches = () => W.filter(x => card(x.w) && card(x.w).lapses >= 3).map(x=>x.w);
+const byWord = Object.fromEntries(W.map(x=>[x.w,x]));
+
+/* ---------- speech ---------- */
+function speak(w){
+  if (!S.settings.voice || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(w); u.lang = "en-US"; u.rate = .9;
+  speechSynthesis.speak(u);
+}
+const spkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>`;
+
+/* ---------- milestones ---------- */
+function milestone(key){
+  if (S.seenMsgs[key] || !CONFIG.messages[key]) return;
+  S.seenMsgs[key] = 1; save();
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="sheet love"><div class="big">💌</div><h2>${esc(CONFIG.messages[key])}</h2>${CONFIG.fromName?`<p class="sub">— ${esc(CONFIG.fromName)}</p>`:""}<button class="btn">Keep going</button></div>`;
+  m.onclick = e => { if (e.target===m || e.target.tagName==="BUTTON") m.remove(); };
+  document.body.appendChild(m);
+}
+function checkMilestones(){
+  const s = streak(), c = counts();
+  if (Object.keys(S.log).length) milestone("firstSession");
+  if (s>=3) milestone("streak3"); if (s>=7) milestone("streak7"); if (s>=30) milestone("streak30");
+  if (c.m>=50) milestone("mastered50"); if (c.m>=100) milestone("mastered100"); if (c.m>=500) milestone("mastered500");
+  const units = {}; for (const x of W){ units[x.u] = (units[x.u]??true) && !!card(x.w); }
+  for (const u in units) if (units[u]) { if (!S.seenMsgs["unit"+u]) { S.seenMsgs["unit"+u]=1; save(); milestone("unitDone"); delete S.seenMsgs.unitDone; save(); } }
+}
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+
+/* ---------- router ---------- */
+let view = "home";
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+function go(v){
+  view = v;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v===v));
+  window.scrollTo(0,0);
+  ({home, study, quiz, words, settings})[v]();
+}
+
+/* ---------- HOME ---------- */
+function home(){
+  const c = counts(), due = dueList().length, nw = newList().length, s = streak();
+  const name = S.settings.name;
+  const hr = new Date().getHours();
+  const hi = hr<12 ? "Good morning" : hr<18 ? "Good afternoon" : "Good evening";
+  const t = today(), cells = [];
+  const start = t - 83 - ((new Date().getDay()+0)%7);  // ~12 weeks, aligned
+  for (let d=start; d<=t; d++){ const n=S.log[d]||0; const a = n===0?0: n<20?.35: n<50?.65:1; cells.push(`<i title="${n}" style="${n?`background:color-mix(in srgb,var(--accent) ${a*100}%,var(--line))`:""}"></i>`); }
+  const lc = leeches().length;
+  $("#app").innerHTML = `
+    <h1>${hi}${name?", "+esc(name):""} 👋</h1>
+    <p class="sub">${due+nw ? `${due} to review · ${nw} new today` : "All done for today. Nice work!"}</p>
+    <div class="card">
+      <button class="btn" id="go" ${due+nw?"":"disabled"}>${due+nw ? "Start today's session" : "Come back tomorrow ✨"}</button>
+      ${due+nw?"":`<button class="btn ghost" id="extra" style="margin-top:10px">Learn 10 extra words</button>`}
+    </div>
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="stat"><b>🔥 ${s}</b><span>day streak</span></div>
+      <div class="stat"><b>${c.m}</b><span>mastered</span></div>
+      <div class="stat"><b>${c.l}</b><span>learning</span></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Progress</h2><span class="sub" style="margin:0">${Math.round((c.m+c.l)/W.length*100)}% seen</span></div>
+      <div class="bar" style="margin-top:10px"><i style="width:${c.m/W.length*100}%;background:var(--good)"></i><i style="width:${c.l/W.length*100}%;background:var(--accent-2)"></i></div>
+      <div class="legend"><span><i class="dot" style="background:var(--good)"></i>Mastered ${c.m}</span><span><i class="dot" style="background:var(--accent-2)"></i>Learning ${c.l}</span><span><i class="dot" style="background:var(--line)"></i>New ${c.n}</span></div>
+    </div>
+    <div class="card">
+      <h2>Last 12 weeks</h2>
+      <div class="heat">${cells.join("")}</div>
+    </div>
+    ${lc?`<div class="card row" id="lee" style="cursor:pointer;justify-content:space-between"><div><h2 style="margin:0">Tricky words</h2><span class="sub" style="margin:0">${lc} words you keep missing</span></div><span style="font-size:22px">›</span></div>`:""}
+  `;
+  $("#go") && ($("#go").onclick = () => go("study"));
+  $("#extra") && ($("#extra").onclick = () => { S.settings.dailyNew += 10; save(); go("study"); toast("+10 new words today"); });
+  $("#lee") && ($("#lee").onclick = () => { wordsFilter="tricky"; go("words"); });
+}
+
+/* ---------- STUDY ---------- */
+let Q = null;  // session queue
+function study(leechOnly){
+  if (!Q || leechOnly){
+    const due = leechOnly ? shuffle(leeches()) : shuffle(dueList());
+    const nw = leechOnly ? [] : newList();
+    // interleave new among reviews
+    const q = [...due]; nw.forEach((w,i)=> q.splice(Math.min(q.length, i*3+1), 0, w));
+    Q = { q, done:0, total:q.length };
+  }
+  renderCard();
+}
+function renderCard(){
+  if (!Q.q.length){
+    Q = null;
+    $("#app").innerHTML = `<div class="done card"><div class="big">🎉</div><h1>Session complete</h1><p class="sub">Streak: 🔥 ${streak()} day${streak()===1?"":"s"}</p><button class="btn" id="h">Back home</button><button class="btn ghost" id="qz" style="margin-top:10px">Quick quiz on today's words</button></div>`;
+    $("#h").onclick = () => go("home"); $("#qz").onclick = () => { quizSrc="recent"; go("quiz"); };
+    checkMilestones();
+    return;
+  }
+  const w = Q.q[0], x = byWord[w], c = card(w), isNew = !c;
+  $("#app").innerHTML = `
+    <div class="progress"><span>${Q.done} done</span><span>${Q.q.length} left</span></div>
+    <div class="bar" style="height:6px;margin-bottom:8px"><i style="width:${Q.done/(Q.done+Q.q.length)*100}%;background:var(--accent)"></i></div>
+    <div class="stage" id="stage">
+      <div class="fc" id="fc">
+        <div class="face front">
+          <span class="tag ${isNew?"newtag":""}">${isNew?"NEW":"Review"} · Unit ${x.u}</span>
+          <p class="word" style="margin-top:24px">${esc(w)}</p>
+          <button class="speak" id="sp1" aria-label="Pronounce">${spkIcon}</button>
+          <div class="hint">Tap to reveal</div>
+        </div>
+        <div class="face back">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px"><p class="word" style="font-size:28px">${esc(w)}</p><div class="row" style="gap:4px">${zhBtn()}<button class="speak" id="sp2" aria-label="Pronounce">${spkIcon}</button></div></div>
+          <div id="sns">${senses(x)}</div>
+          <label class="f" style="margin-top:4px">My memory trick</label>
+          <textarea class="mn" id="mn" placeholder="e.g. 'obdurate' → 'obviously durable' = stubborn">${esc((S.mn||{})[w]||"")}</textarea>
+        </div>
+      </div>
+    </div>
+    <div class="grades hidden" id="grades">
+      ${["Again","Hard","Good","Easy"].map((l,g)=>`<button class="g${g}" data-g="${g}">${l}<small>${fmtIv(preview(c,g))}</small></button>`).join("")}
+    </div>
+    <p class="hint" style="text-align:center" id="sh">Swipe or drag ← if you forgot, → if you knew it · keys: Space, 1–4</p>
+  `;
+  const fc = $("#fc"); let flipped = false;
+  const flip = () => { if (flipped) return; flipped = true; fc.style.transform = ""; fc.classList.add("flip"); $("#grades").classList.remove("hidden"); };
+  fc.addEventListener("click", e => { if (e.target.closest(".speak,textarea")) return; flip(); });
+  bindZh(() => { $("#sns").innerHTML = senses(x); $("#zht").classList.toggle("on", S.settings.zh); });
+  $("#sns").addEventListener("click", e => { if (e.target.closest("details")) e.stopPropagation(); });
+  $("#sp1").onclick = $("#sp2").onclick = e => { e.stopPropagation(); speak(w); };
+  if (isNew) setTimeout(()=>speak(w), 250);
+  $("#mn").oninput = e => { S.mn = S.mn||{}; S.mn[w] = e.target.value; save(); };
+  $("#mn").onclick = e => e.stopPropagation();
+  document.querySelectorAll("#grades button").forEach(b => b.onclick = () => answer(+b.dataset.g));
+  // swipe — works with finger (touch) and mouse (drag), via pointer events
+  const st = $("#stage");
+  let sx = null, dx = 0, dragged = false;
+  st.addEventListener("pointerdown", e => {
+    if (e.target.closest("textarea,button,details")) return;
+    sx = e.clientX; dx = 0; dragged = false;
+    fc.style.transition = "none";
+  });
+  st.addEventListener("pointermove", e => {
+    if (sx === null) return;
+    dx = e.clientX - sx;
+    if (Math.abs(dx) > 8) dragged = true;
+    if (dragged) fc.style.transform = (flipped ? "rotateY(180deg) " : "") + `translateX(${flipped ? -dx : dx}px) rotate(${(flipped ? -dx : dx)/25}deg)`;
+  });
+  const endDrag = () => {
+    if (sx === null) return;
+    sx = null; fc.style.transition = "";
+    if (dragged && Math.abs(dx) > 90){
+      if (!flipped){ fc.style.transform = ""; flip(); return; }
+      fc.style.transform = ""; answer(dx > 0 ? 2 : 0, dx > 0 ? "r" : "l"); return;
+    }
+    fc.style.transform = "";
+  };
+  st.addEventListener("pointerup", endDrag);
+  st.addEventListener("pointercancel", endDrag);
+  st.addEventListener("pointerleave", endDrag);
+  // a drag shouldn't also count as a tap
+  fc.addEventListener("click", e => { if (dragged){ e.stopImmediatePropagation(); dragged = false; } }, true);
+}
+function senses(x){
+  const zh = S.settings.zh;
+  const s = x.s[0];
+  let h = `<div class="sense primary"><span class="pos">${esc(s.p)}</span>${esc(s.d)}
+    ${zh && s.z ? `<div class="zh">${esc(s.z)}</div>` : ""}
+    ${s.e?`<div class="ex">“${esc(s.e)}”</div>`:""}
+    ${s.syn&&s.syn.length?`<div class="chips">${s.syn.map(y=>`<span class="chip">${esc(y)}</span>`).join("")}</div>`:""}</div>`;
+  if (x.m && x.m.length) h += `<details class="more"><summary>More meanings</summary>${x.m.map(m=>`<div class="sense"><span class="pos">${esc(m.p)}</span>${esc(m.d)}${m.e?`<div class="ex">“${esc(m.e)}”</div>`:""}</div>`).join("")}</details>`;
+  return h;
+}
+const zhBtn = () => `<button class="zhbtn ${S.settings.zh?"on":""}" id="zht" title="Toggle Chinese">中</button>`;
+function bindZh(rerender){ const b=$("#zht"); if(b) b.onclick = e => { e.stopPropagation(); S.settings.zh=!S.settings.zh; save(); rerender(); }; }
+function answer(g, dir){
+  const w = Q.q.shift();
+  grade(w, g);
+  if (g === 0) Q.q.splice(Math.min(Q.q.length, 4), 0, w);   // see it again soon
+  else Q.done++;
+  const fc = $("#fc");
+  if (dir){ fc.parentElement.classList.add(dir==="l"?"swipe-l":"swipe-r"); setTimeout(renderCard, 260); }
+  else renderCard();
+}
+document.addEventListener("keydown", e => {
+  if (view!=="study" || !$("#fc") || e.target.tagName==="TEXTAREA") return;
+  if (e.key===" "){ e.preventDefault(); $("#fc").click(); }
+  if (!$("#grades").classList.contains("hidden") && "1234".includes(e.key)) answer(+e.key-1);
+});
+
+/* ---------- QUIZ ---------- */
+let quizSrc = "seen", quizMode = "w2d", QZ = null;
+function lev(a,b){ const m=a.length,n=b.length; if(!m)return n; if(!n)return m; let p=[...Array(n+1).keys()]; for(let i=1;i<=m;i++){ let c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function lookalikes(w, k=3){
+  // GRE traps: words that LOOK similar (shared start/end, small edit distance)
+  const scored = W.filter(x => x.w!==w && x.s.length).map(x => {
+    const v=x.w; let pre=0; while(pre<Math.min(v.length,w.length)&&v[pre]===w[pre])pre++;
+    let suf=0; while(suf<Math.min(v.length,w.length)&&v[v.length-1-suf]===w[w.length-1-suf])suf++;
+    return [x.w, lev(v,w) - pre*1.5 - Math.min(suf,4)*.5 + Math.random()*1.5];
+  }).sort((a,b)=>a[1]-b[1]).slice(0, 8).map(a=>a[0]);
+  return shuffle(scored).slice(0,k);
+}
+function quiz(){
+  const seen = W.filter(x => card(x.w)).length;
+  $("#app").innerHTML = `
+    <h1>Quiz</h1><p class="sub">Wrong choices are look-alike words — just like the GRE's traps.</p>
+    <div class="card">
+      <label class="f" style="margin-top:0">Question type</label>
+      <div class="seg" id="mode"><button data-m="w2d">Word → meaning</button><button data-m="d2w">Meaning → word</button><button data-m="z2w">中文 → word</button></div>
+      <label class="f">Words from</label>
+      <select id="src">
+        <option value="seen">Words I've studied (${seen})</option>
+        <option value="recent">Studied today</option>
+        <option value="tricky">Tricky words (${leeches().length})</option>
+        ${[...new Set(W.map(x=>x.u))].map(u=>`<option value="u${u}">Unit ${u}</option>`).join("")}
+      </select>
+      <label class="f">Questions</label>
+      <select id="n"><option>10</option><option selected>20</option><option>30</option></select>
+      <button class="btn" id="startq" style="margin-top:16px">Start quiz</button>
+    </div>
+    <div class="card"><h2>⚡ Speed round</h2><p class="sub" style="margin-bottom:12px">60 seconds. How many can you get?</p><button class="btn ghost" id="speed">Start</button>${S.best?`<p class="sub" style="margin:10px 0 0;text-align:center">Personal best: <b>${S.best}</b></p>`:""}</div>
+  `;
+  const setMode = m => { quizMode = m; document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on", b.dataset.m===m)); };
+  setMode(quizMode);
+  document.querySelectorAll("#mode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+  $("#src").value = quizSrc;
+  $("#startq").onclick = () => startQuiz(+$("#n").value, false);
+  $("#speed").onclick = () => startQuiz(999, true);
+}
+function pool(src){
+  const t = today();
+  const p = src==="seen" ? W.filter(x=>card(x.w))
+        : src==="recent" ? W.filter(x=>card(x.w) && card(x.w).last===t)
+        : src==="tricky" ? W.filter(x=>card(x.w)&&card(x.w).lapses>=3)
+        : W.filter(x=>"u"+x.u===src);
+  return p.filter(x=>x.s.length);
+}
+function startQuiz(n, speed){
+  quizSrc = $("#src").value;
+  let p = pool(speed ? "seen" : quizSrc);
+  if (p.length < 4) p = W.filter(x=>x.s.length).slice(0, Math.max(50, p.length)); // fallback: first unit(s)
+  if (!pool(speed?"seen":quizSrc).length) toast("Nothing studied there yet — using Unit 1");
+  QZ = { items: shuffle([...p]).slice(0, Math.min(n, p.length)), i:0, right:0, wrong:[], speed, end: speed ? Date.now()+60000 : 0 };
+  if (speed) QZ.items = shuffle([...p, ...p, ...p]);
+  qNext();
+}
+function qNext(){
+  if (QZ.speed && Date.now() >= QZ.end) return qDone();
+  if (QZ.i >= QZ.items.length) return qDone();
+  const x = QZ.items[QZ.i], opts = shuffle([x.w, ...lookalikes(x.w)]);
+  const d2w = quizMode!=="w2d", z2w = quizMode==="z2w";
+  const def = w => byWord[w].s[0].d + (S.settings.zh && !z2w && byWord[w].s[0].z ? "　" + byWord[w].s[0].z : "");
+  $("#app").innerHTML = `
+    <div class="progress"><span>${QZ.speed?`⏱ <b id="tm">60</b>s`:`Question ${QZ.i+1} / ${QZ.items.length}`}</span><span>✓ ${QZ.right}</span></div>
+    <div class="card" style="text-align:center;padding:26px 18px">
+      ${z2w ? `<p style="font-size:26px;margin:0;font-weight:600">${esc(x.s[0].z)}</p><p class="sub" style="margin:6px 0 0">${esc(x.s[0].p)}</p>`
+       : d2w ? `<p style="font-size:18px;margin:0"><span class="pos">${esc(x.s[0].p)}</span>${esc(x.s[0].d)}</p>`
+            : `<p class="word" style="font-size:34px">${esc(x.w)}</p>`}
+    </div>
+    <div id="opts">${opts.map(o=>`<button class="opt" data-w="${esc(o)}">${esc(d2w ? o : def(o))}${`<span class="reveal hidden">${esc(d2w ? def(o) : o)}</span>`}</button>`).join("")}</div>
+    <button class="btn hidden" id="nx">Next</button>
+  `;
+  if (QZ.speed){ const tick=()=>{ const el=$("#tm"); if(!el) return; const s=Math.max(0,Math.ceil((QZ.end-Date.now())/1000)); el.textContent=s; if(s<=0) return qDone(); setTimeout(tick,250); }; tick(); }
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if ($("#opts").dataset.done) return; $("#opts").dataset.done = 1;
+    const ok = b.dataset.w === x.w;
+    document.querySelectorAll(".opt").forEach(o => { o.querySelector(".reveal").classList.remove("hidden"); if (o.dataset.w===x.w) o.classList.add("right"); });
+    if (ok) QZ.right++; else { b.classList.add("wrong"); QZ.wrong.push(x.w); const c=card(x.w); if (c){ c.due = today(); save(); } }
+    QZ.i++;
+    if (QZ.speed) setTimeout(qNext, ok?250:900);
+    else { $("#nx").classList.remove("hidden"); $("#nx").onclick = qNext; }
+  });
+}
+function qDone(){
+  if (!QZ) return;
+  const q = QZ; QZ = null;
+  let best = "";
+  if (q.speed && q.right > (S.best||0)) { S.best = q.right; save(); best = "🏆 New personal best!"; }
+  $("#app").innerHTML = `<div class="card done"><div class="big">${q.speed?"⚡":"📝"}</div><h1>${q.right} / ${q.speed? q.i : q.items.length}</h1><p class="sub">${best || (q.speed?"correct in 60 seconds":"correct")}</p>
+    ${q.wrong.length?`<div style="text-align:left"><h2>Missed — moved back into today's reviews</h2><ul class="list">${[...new Set(q.wrong)].map(w=>`<li data-w="${esc(w)}"><b>${esc(w)}</b><span class="d">${esc(byWord[w].s[0].d)}</span></li>`).join("")}</ul></div>`:""}
+    <button class="btn" id="again" style="margin-top:16px">Another round</button></div>`;
+  $("#again").onclick = () => go("quiz");
+  document.querySelectorAll(".list li").forEach(li => li.onclick = () => detail(li.dataset.w));
+}
+
+/* ---------- WORDS (browse) ---------- */
+let wordsFilter = "all", wordsQ = "", wordsUnit = 0;
+function words(){
+  $("#app").innerHTML = `
+    <h1>Words</h1><p class="sub">${W.length} words · tap any word for details</p>
+    <input type="search" id="q" placeholder="Search words or meanings…" value="${esc(wordsQ)}">
+    <div class="seg" id="wf" style="margin-top:10px">
+      <button data-f="all">All</button><button data-f="learning">Learning</button><button data-f="mastered">Mastered</button><button data-f="tricky">Tricky</button>
+    </div>
+    <select id="wu"><option value="0">All units</option>${[...new Set(W.map(x=>x.u))].map(u=>`<option value="${u}">Unit ${u}</option>`).join("")}</select>
+    <ul class="list" id="wl" style="margin-top:8px"></ul>`;
+  const draw = () => {
+    const q = wordsQ.toLowerCase().trim(), lee = new Set(leeches());
+    let rows = W.filter(x => (!wordsUnit || x.u===wordsUnit)
+      && (wordsFilter==="all" || (wordsFilter==="tricky" ? lee.has(x.w) : status(x.w)===wordsFilter))
+      && (!q || x.w.toLowerCase().includes(q) || x.s.some(s=>s.d.toLowerCase().includes(q))));
+    const col = {new:"var(--line)", learning:"var(--accent-2)", mastered:"var(--good)"};
+    $("#wl").innerHTML = rows.slice(0, 300).map(x => `<li data-w="${esc(x.w)}"><i class="dot" style="background:${col[status(x.w)]}"></i><b>${esc(x.w)}</b><span class="d">${S.settings.zh&&x.s[0]?.z?esc(x.s[0].z)+" · ":""}${esc(x.s[0]?.d||"")}</span></li>`).join("")
+      + (rows.length>300?`<li class="sub">…and ${rows.length-300} more — narrow your search</li>`:"")
+      + (!rows.length?`<li class="sub">Nothing here yet.</li>`:"");
+    document.querySelectorAll("#wl li[data-w]").forEach(li => li.onclick = () => detail(li.dataset.w));
+  };
+  const setF = f => { wordsFilter=f; document.querySelectorAll("#wf button").forEach(b=>b.classList.toggle("on",b.dataset.f===f)); draw(); };
+  document.querySelectorAll("#wf button").forEach(b => b.onclick = () => setF(b.dataset.f));
+  $("#q").oninput = e => { wordsQ = e.target.value; draw(); };
+  $("#wu").value = wordsUnit; $("#wu").onchange = e => { wordsUnit = +e.target.value; draw(); };
+  setF(wordsFilter);
+  if (wordsFilter==="tricky" && leeches().length) {
+    const b=document.createElement("button"); b.className="btn"; b.style.marginTop="12px"; b.textContent="Drill tricky words"; b.onclick=()=>{ view="study"; document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n.dataset.v==="study")); study(true); };
+    $("#wl").after(b);
+  }
+}
+function detail(w){
+  const x = byWord[w], c = card(w);
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="sheet">
+    <div class="row" style="justify-content:space-between"><p class="word" style="font-size:30px">${esc(w)}</p><div class="row" style="gap:4px">${zhBtn()}<button class="speak" id="dsp">${spkIcon}</button></div></div>
+    <p class="sub">Unit ${x.u} · ${status(w)}${c?` · next review ${c.due<=today()?"today":"in "+(c.due-today())+"d"} · missed ${c.lapses}×`:""}</p>
+    <div id="dsns">${senses(x)}</div>
+    <label class="f">My memory trick</label>
+    <textarea class="mn" id="dmn" placeholder="Write a mnemonic…">${esc((S.mn||{})[w]||"")}</textarea>
+    <button class="btn" style="margin-top:14px" id="dx">Close</button></div>`;
+  document.body.appendChild(m);
+  $("#dsp",m).onclick = () => speak(w);
+  bindZh(() => { $("#dsns",m).innerHTML = senses(x); $("#zht",m).classList.toggle("on", S.settings.zh); if (view==="words") words(); });
+  $("#dmn",m).oninput = e => { S.mn=S.mn||{}; S.mn[w]=e.target.value; save(); };
+  m.onclick = e => { if (e.target===m || e.target.id==="dx") m.remove(); };
+}
+
+/* ---------- SETTINGS ---------- */
+function settings(){
+  const st = S.settings;
+  $("#app").innerHTML = `
+    <h1>Settings</h1><p class="sub">Your progress is saved on this device.</p>
+    <div class="card">
+      <label class="f" style="margin-top:0">Your name</label><input type="text" id="nm" value="${esc(st.name)}" placeholder="What should I call you?">
+      <label class="f">New words per day</label>
+      <select id="dn">${[5,10,15,20,30,40,50,75,100].map(n=>`<option ${n==st.dailyNew?"selected":""}>${n}</option>`).join("")}</select>
+      <label class="f">Study new words from</label>
+      <select id="un"><option value="0">In order (Unit 1 → 39)</option>${[...new Set(W.map(x=>x.u))].map(u=>`<option value="${u}" ${u==st.unit?"selected":""}>Only Unit ${u}</option>`).join("")}</select>
+      <label class="f">Chinese meanings (中文)</label>
+      <div class="seg" id="zhs"><button data-v="1">Show</button><button data-v="0">Hide</button></div>
+      <label class="f">Pronunciation</label>
+      <div class="seg" id="vc"><button data-v="1">On</button><button data-v="0">Off</button></div>
+    </div>
+    <div class="card">
+      <h2>Back up / move devices</h2>
+      <p class="sub">Export your progress, then import it on another phone or laptop.</p>
+      <div class="row"><button class="btn small" id="ex">Download backup</button><button class="btn small ghost" id="cp">Copy as text</button></div>
+      <label class="f">Import</label>
+      <div class="row"><input type="file" id="im" accept=".json,application/json" style="flex:1;font-size:13px"></div>
+      <textarea class="mn" id="imt" placeholder="…or paste backup text here" style="margin-top:8px"></textarea>
+      <button class="btn small ghost" id="imgo" style="margin-top:8px">Import pasted text</button>
+    </div>
+    <div class="card"><button class="btn ghost" id="rs" style="color:var(--bad)">Reset all progress</button></div>
+    <p class="sub" style="text-align:center;font-size:12px">GRE definitions and Chinese glosses written for this list; "More meanings" from WordNet (Princeton).</p>
+  `;
+  $("#nm").oninput = e => { st.name = e.target.value; save(); };
+  $("#dn").onchange = e => { st.dailyNew = +e.target.value; save(); };
+  $("#un").onchange = e => { st.unit = +e.target.value; save(); };
+  const sv = v => { st.voice = v; save(); document.querySelectorAll("#vc button").forEach(b=>b.classList.toggle("on", (b.dataset.v==="1")===v)); };
+  const sz = v => { st.zh = v; save(); document.querySelectorAll("#zhs button").forEach(b=>b.classList.toggle("on", (b.dataset.v==="1")===v)); };
+  sz(st.zh!==false); document.querySelectorAll("#zhs button").forEach(b => b.onclick = () => sz(b.dataset.v==="1"));
+  sv(st.voice); document.querySelectorAll("#vc button").forEach(b => b.onclick = () => sv(b.dataset.v==="1"));
+  const dump = () => JSON.stringify(S);
+  $("#ex").onclick = () => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"})); a.download=`mason2000-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); };
+  $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(dump()); toast("Copied!"); } catch(e){ $("#imt").value = dump(); toast("Select the text below and copy it"); } };
+  const imp = txt => { try { const s = JSON.parse(txt); if (!s.cards) throw 0; if (!confirmBox("Replace this device's progress with the backup?")) return; S = Object.assign(blank(), s); save(); toast("Imported ✓"); go("home"); } catch(e){ toast("That doesn't look like a backup"); } };
+  $("#im").onchange = e => { const f=e.target.files[0]; if (f) f.text().then(imp); };
+  $("#imgo").onclick = () => imp($("#imt").value);
+  $("#rs").onclick = () => { if (confirmBox("Erase all progress on this device? This can't be undone.")) { S = blank(); save(); toast("Reset"); go("home"); } };
+}
+function confirmBox(msg){ return window.confirm(msg); }
+
+/* ---------- boot ---------- */
+go("home");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
